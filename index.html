@@ -93,14 +93,35 @@ function cartView(){
  <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form>`;
 }
 
+const API='https://api.github.com/repos/a41584984-eng/store/contents/products.json';
+let note='', busy=false;
+const gh=async(opt={},accept='application/vnd.github+json')=>{
+ const r=await fetch(API,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+load('key'),Accept:accept}});
+ if(!r.ok)throw r.status;return r;
+};
+async function publish(change){
+ if(busy)return false;
+ if(!load('key')){alert('احفظ المفتاح السري الأول');return false}
+ busy=true;say('جاري النشر…');
+ try{
+  const sha=(await(await gh()).json()).sha;
+  const list=change(await(await gh({},'application/vnd.github.raw+json')).json());
+  const bytes=new TextEncoder().encode(JSON.stringify(list));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+  await gh({method:'PUT',body:JSON.stringify({message:'update products',content:btoa(bin),sha})});
+  products=list;note='تم النشر. يظهر للزبائن خلال دقيقة أو دقيقتين.';busy=false;render();return true;
+ }catch(x){busy=false;say(x===401||x===403||x===404?'المفتاح غير صحيح أو ليست له صلاحية الكتابة.':'لم يتم النشر. تأكد من الإنترنت وحاول تاني.');return false}
+}
+function say(t){note=t;const el=document.getElementById('ad');if(el)el.textContent=t}
+
 function adminView(){
- app.innerHTML=`<h2>إضافة منتج</h2><form id="add"><label>اسم المنتج<input name="n" required></label>
+ app.innerHTML=`<form id="keyf"><label>المفتاح السري${load('key')?' (محفوظ على هذا الجهاز)':''}<input name="k" type="password" autocomplete="off" required></label>
+ <p><button>حفظ المفتاح</button> ${load('key')?'<button type="button" id="out">مسح المفتاح</button>':''}</p></form>
+ <p class="msg" id="ad" role="status">${note}</p><h2>إضافة منتج</h2><form id="add"><label>اسم المنتج<input name="n" required></label>
  <label>السعر بالجنيه<input name="pr" inputmode="numeric" required></label>
  <label>صورة المنتج<input name="img" type="file" accept="image/*" required></label>
  <p><button class="go">أضف المنتج</button></p></form>
  ${products.map(p=>`<div class="line"><span>${esc(p.name)} (${p.price} جنيه)</span><button data-del="${p.id}">حذف</button></div>`).join('')}
- <p><button class="go" id="dl">تنزيل ملف المنتجات</button></p>
- <p class="msg">التغييرات لا تظهر للزبائن إلا بعد رفع الملف products.json على GitHub.</p>`;
+`;
 }
 
 function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};i.onerror=no;i.src=URL.createObjectURL(file)})}
@@ -112,9 +133,9 @@ document.addEventListener('click',e=>{
  else if(d.buy){cart[d.buy]=cart[d.buy]||1;view='cart';scrollTo(0,0)}
  else if(d.less){if(--cart[d.less]<1)delete cart[d.less]}
  else if(d.fav)fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];
- else if(d.del)products=products.filter(p=>p.id!==d.del);
+ else if(d.del){if(confirm('حذف المنتج؟'))publish(l=>l.filter(p=>p.id!==d.del));return}
+ else if(b.id==='out'){save('key',null);note='تم مسح المفتاح';render();return}
  else if(b.id==='copy'){navigator.clipboard&&navigator.clipboard.writeText(WALLET);b.textContent='تم النسخ';return}
- else if(b.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(products)],{type:'application/json'}));a.download='products.json';a.click();return}
  else return;
  save('cart',cart);save('fav',fav);render();
 });
@@ -127,10 +148,13 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,v=new FormData(f);
+ if(f.id==='keyf'){save('key',v.get('k').trim());note='تم حفظ المفتاح';render();return}
  if(f.id==='add'){
   const price=Number(digits(v.get('pr')));
   if(!(price>0))return alert('اكتب سعرًا صحيحًا');
-  try{products.push({id:'p'+Date.now(),name:v.get('n'),price,img:await shrink(v.get('img'))});render()}catch(x){alert('تعذر قراءة الصورة، جرّب صورة أخرى')}
+  let item;
+  try{item={id:'p'+Date.now(),name:v.get('n'),price,img:await shrink(v.get('img'))}}catch(x){return alert('تعذر قراءة الصورة، جرّب صورة أخرى')}
+  await publish(l=>[...l,item]);
   return;
  }
  const t=digits(v.get('t')).trim(),from=digits(v.get('f')).trim(),ok=/^01[0125]\d{8}$/;
