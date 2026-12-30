@@ -30,6 +30,9 @@ label input,label textarea,label select{width:100%}
 label input[type=radio]{width:auto;margin-inline-end:8px}
 select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
 .msg{color:var(--mute)}
+.q{width:100%;margin-bottom:12px}
+s{color:var(--mute);margin-inline-start:8px}
+.btn{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:8px 12px;font-weight:700;text-decoration:none}
 footer{text-align:center;padding:24px;color:var(--mute)}
 a{color:var(--accent)}
 </style>
@@ -60,7 +63,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const find=id=>products.find(p=>p.id===id);
 
-function card(p){return `<article class="p"><img src="${esc(p.img)}" alt="${esc(p.name)}"><h3>${esc(p.name)}</h3><b>${p.price} جنيه</b>
+let q='';
+const norm=t=>digits(String(t)).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'').trim();
+const off=(base,d)=>d>0?{price:Math.round(base*(1-d/100)),old:base}:{price:base,old:0};
+const dial=()=>'tel:*9*7*'+WALLET+'*'+Math.ceil(total())+'%23';
+function grid(){
+ const el=document.getElementById('list');
+ const all=view==='fav'?products.filter(p=>fav.includes(p.id)):products;
+ const k=view==='shop'?norm(q):'', list=all.filter(p=>norm(p.name).includes(k));
+ if(list.length)el.innerHTML=`<div class="grid">${list.map(card).join('')}</div>`;
+ else if(k)el.innerHTML=`<p>«${esc(q)}» هيتوفر قريبًا إن شاء الله.</p><p><a class="btn" href="https://wa.me/2${PHONE}?text=${encodeURIComponent('بحثت في متجر أحمد علي برو عن: '+q+' ولم أجده. بلغني لما يتوفر.')}">بلّغني لما يتوفر (واتساب)</a></p><p class="msg">لو عندك صورة للمنتج ابعتها في نفس المحادثة.</p>`;
+ else el.innerHTML=`<p class="msg">${view==='fav'?'اضغط على القلب في أي منتج ليظهر هنا.':'المنتجات هتظهر هنا قريبًا.'}</p>`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;grid()}});
+
+function card(p){return `<article class="p"><img src="${esc(p.img)}" alt="${esc(p.name)}"><h3>${esc(p.name)}</h3><b>${p.price} جنيه</b>${p.old?`<s>${p.old} جنيه</s>`:''}
 <div class="row"><button class="go" data-buy="${p.id}">شراء الآن</button><button data-add="${p.id}">أضف للسلة</button>
 <button class="heart" aria-label="المفضلة" aria-pressed="${fav.includes(p.id)}" data-fav="${p.id}">♥</button></div></article>`}
 
@@ -70,8 +87,8 @@ function render(){
  document.getElementById('nf').textContent=fav.filter(find).length||'';
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
  if(view==='shop'||view==='fav'){
-  const list=view==='fav'?products.filter(p=>fav.includes(p.id)):products;
-  app.innerHTML=list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<p class="msg">${view==='fav'?'اضغط على القلب في أي منتج ليظهر هنا.':'المنتجات هتظهر هنا قريبًا.'}</p>`;
+  app.innerHTML=(view==='shop'?`<input class="q" id="q" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج" value="${esc(q)}">`:'')+'<div id="list"></div>';
+  grid();
  } else if(view==='cart') cartView(); else adminView();
 }
 
@@ -81,6 +98,8 @@ function cartView(){
  app.innerHTML=ids.map(id=>`<div class="line"><span>${esc(find(id).name)}<br><small>${find(id).price} جنيه</small></span><span><button data-add="${id}" aria-label="زيادة">+</button> ${cart[id]} <button data-less="${id}" aria-label="تقليل">−</button></span></div>`).join('')+
  `<h2>الإجمالي: <span id="tot">${total()}</span> جنيه</h2>
  <p>حوّل المبلغ بفودافون كاش على الرقم <b>${WALLET}</b> <button id="copy">نسخ الرقم</button></p>
+ <p><a class="btn" id="dial" href="${dial()}">حوّل <span id="amt">${total()}</span> جنيه الآن</a></p>
+ <p class="msg">الزرار بيفتح كود التحويل من خط فودافون عليه محفظة. اضغط اتصال واكتب رقمك السري. لو مفتحش، اطلب *9# أو انسخ الرقم.</p>
  <form id="order">
  <label><input type="radio" name="m" value="ship" ${mode==='ship'?'checked':''}>توصيل (${FEE} جنيه)</label>
  <label><input type="radio" name="m" value="pick" ${mode==='pick'?'checked':''}>هستلم من الفرع بنفسي (بدون رسوم)</label><label>اسمك<input name="n" required></label>
@@ -88,7 +107,7 @@ function cartView(){
  <div id="ship" ${mode==='ship'?'':'hidden'}><label>المنطقة<select name="r">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select></label>
  <label>العنوان بالتفصيل<textarea name="a" ${mode==='ship'?'required':''}></textarea></label></div>
  <p class="msg" id="pk" ${mode==='pick'?'':'hidden'}>هنتواصل معاك ونبعتلك لوكيشن الفرع.</p>
- <label>الرقم اللي حوّلت منه<input name="f" inputmode="tel" required></label>
+ <label>رقم للتواصل وتأكيد الدفع (اللي حوّلت منه)<input name="f" inputmode="tel" required></label>
  <p><button class="go">إرسال الطلب على واتساب</button></p>
  <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form>`;
 }
@@ -118,9 +137,10 @@ function adminView(){
  <p><button>حفظ المفتاح</button> ${load('key')?'<button type="button" id="out">مسح المفتاح</button>':''}</p></form>
  <p class="msg" id="ad" role="status">${note}</p><h2>إضافة منتج</h2><form id="add"><label>اسم المنتج<input name="n" required></label>
  <label>السعر بالجنيه<input name="pr" inputmode="numeric" required></label>
+ <label>نسبة الخصم % (اختياري)<input name="d" inputmode="numeric"></label>
  <label>صورة المنتج<input name="img" type="file" accept="image/*" required></label>
  <p><button class="go">أضف المنتج</button></p></form>
- ${products.map(p=>`<div class="line"><span>${esc(p.name)} (${p.price} جنيه)</span><button data-del="${p.id}">حذف</button></div>`).join('')}
+ ${products.map(p=>`<div class="line"><span>${esc(p.name)} (${p.price} جنيه)</span><span><button data-off="${p.id}">خصم</button> <button data-del="${p.id}">حذف</button></span></div>`).join('')}
 `;
 }
 
@@ -133,6 +153,7 @@ document.addEventListener('click',e=>{
  else if(d.buy){cart[d.buy]=cart[d.buy]||1;view='cart';scrollTo(0,0)}
  else if(d.less){if(--cart[d.less]<1)delete cart[d.less]}
  else if(d.fav)fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];
+ else if(d.off){const t=prompt('نسبة الخصم % (اكتب 0 لإلغاء الخصم)');if(t===null)return;const n=Number(digits(t));if(!(n>=0&&n<=90))return alert('اكتب نسبة من 0 إلى 90');publish(l=>l.map(p=>p.id===d.off?{...p,...off(p.old||p.price,n)}:p));return}
  else if(d.del){if(confirm('حذف المنتج؟'))publish(l=>l.filter(p=>p.id!==d.del));return}
  else if(b.id==='out'){save('key',null);note='تم مسح المفتاح';render();return}
  else if(b.id==='copy'){navigator.clipboard&&navigator.clipboard.writeText(WALLET);b.textContent='تم النسخ';return}
@@ -144,6 +165,7 @@ document.addEventListener('change',e=>{
  if(e.target.name!=='m')return;mode=e.target.value;const ship=mode==='ship';
  document.getElementById('ship').hidden=!ship;document.getElementById('pk').hidden=ship;
  document.querySelector('[name=a]').required=ship;document.getElementById('tot').textContent=total();
+ document.getElementById('amt').textContent=total();document.getElementById('dial').href=dial();
 });
 
 document.addEventListener('submit',async e=>{
@@ -152,8 +174,10 @@ document.addEventListener('submit',async e=>{
  if(f.id==='add'){
   const price=Number(digits(v.get('pr')));
   if(!(price>0))return alert('اكتب سعرًا صحيحًا');
+  const disc=Number(digits(v.get('d')||'0'));
+  if(!(disc>=0&&disc<=90))return alert('اكتب نسبة خصم من 0 إلى 90');
   let item;
-  try{item={id:'p'+Date.now(),name:v.get('n'),price,img:await shrink(v.get('img'))}}catch(x){return alert('تعذر قراءة الصورة، جرّب صورة أخرى')}
+  try{item={id:'p'+Date.now(),name:v.get('n'),...off(price,disc),img:await shrink(v.get('img'))}}catch(x){return alert('تعذر قراءة الصورة، جرّب صورة أخرى')}
   await publish(l=>[...l,item]);
   return;
  }
@@ -161,7 +185,7 @@ document.addEventListener('submit',async e=>{
  if(!ok.test(t)||!ok.test(from)){document.getElementById('st').textContent='اكتب رقم موبايل صحيح من 11 رقم.';return}
  const ids=Object.keys(cart).filter(find);
  const msg=['طلب جديد من أحمد علي برو',...ids.map(id=>`${find(id).name} × ${cart[id]} = ${find(id).price*cart[id]} جنيه`),
- mode==='ship'?'رسوم التوصيل: '+FEE+' جنيه':'استلام من الفرع (ابعت اللوكيشن)','الإجمالي: '+total()+' جنيه','الاسم: '+v.get('n'),'الموبايل: '+t,...(mode==='ship'?['المنطقة: '+v.get('r'),'العنوان: '+v.get('a')]:[]),'التحويل من: '+from].join('\n');
+ mode==='ship'?'رسوم التوصيل: '+FEE+' جنيه':'استلام من الفرع (ابعت اللوكيشن)','الإجمالي: '+total()+' جنيه','الاسم: '+v.get('n'),'الموبايل: '+t,...(mode==='ship'?['المنطقة: '+v.get('r'),'العنوان: '+v.get('a')]:[]),'رقم تأكيد الدفع: '+from].join('\n');
  location.href='https://wa.me/2'+PHONE+'?text='+encodeURIComponent(msg);
 });
 
