@@ -1,0 +1,11 @@
+const {JSDOM}=require('jsdom'),fs=require('fs');
+const html=fs.readFileSync('/mnt/user-data/outputs/index.html','utf8');
+const d=new JSDOM(html,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.fetch=async()=>({ok:true,json:async()=>[{id:'p1',name:'فوطة',price:90,old:100,img:'data:,'}]});w.scrollTo=()=>{}}});
+setTimeout(()=>{const w=d.window,doc=w.document,q=()=>doc.getElementById('q');
+const type=t=>{q().value=t;q().dispatchEvent(new w.Event('input',{bubbles:true}))};
+console.log('cards',doc.querySelectorAll('.p').length,doc.querySelector('.p s').textContent);
+type('فوطه');console.log('found',doc.querySelectorAll('.p').length);
+type('xyz');console.log('missing',doc.querySelector('#res').textContent.slice(0,40),!!doc.querySelector('#res a'));
+type('');doc.querySelector('[data-buy]').click();console.log('vf',doc.getElementById('vf').getAttribute('href'));
+const m=doc.querySelector('[value=pick]');m.checked=true;m.dispatchEvent(new w.Event('change',{bubbles:true}));console.log('pick',doc.getElementById('vf').getAttribute('href'));
+},200);
