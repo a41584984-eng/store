@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>متجر أحمد علي</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Reem+Kufi:wght@700&display=swap');
 :root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#14213d;--mute:#5d6880;--line:#d9dfea;--accent:#1f4fd8;--on:#fff;--heart:#d6204e}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1526;--card:#19213a;--ink:#eef1f8;--mute:#a7b0c6;--line:#2c3756;--accent:#7d9dff;--on:#0f1526;--heart:#ff6b8f}}
 *{box-sizing:border-box}
@@ -90,17 +90,48 @@ nav [aria-pressed=true]{background:var(--accent);color:var(--on)}
 .wide{display:block;width:100%;margin-top:8px}
 .sum{display:flex;justify-content:space-between;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px;font-size:17px}
 .sum b{color:var(--accent)}
+/* premium */
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#1d2b24;--mute:#6b746c;--line:#e8dfca;--accent:#14533c;--on:#fff8e6;--gold:#b8903f;--shadow:0 10px 28px rgba(45,54,35,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1713;--card:#16231d;--ink:#f3eede;--mute:#aab5aa;--line:#2c3d33;--accent:#d9b86a;--on:#14231c;--gold:#d9b86a;--shadow:0 10px 28px rgba(0,0,0,.4)}}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+h1,#hero h2,.ct{font-family:'Reem Kufi',Cairo,sans-serif}
+h1{color:var(--accent)}
+#share{border-color:var(--gold);color:var(--gold)}
+#hero{position:relative;overflow:hidden;max-width:876px;margin:12px auto 0;width:calc(100% - 24px);border-radius:28px;padding:22px 20px;background:linear-gradient(135deg,#0f3d2c,#1f6b4c);color:#fff8e6;text-align:center}
+#hero[hidden]{display:none}
+#hero i{position:absolute;width:150px;height:150px;border-radius:62% 38% 55% 45%/48% 60% 40% 52%;background:rgba(217,184,106,.22);top:-55px;right:-40px;animation:float 9s ease-in-out infinite alternate}
+#hero i+i{top:auto;right:auto;bottom:-70px;left:-35px;background:rgba(150,200,150,.18)}
+#hero *{position:relative}#hero i{position:absolute}
+#hero h2{margin:0;font-size:30px;color:#f1d58e}
+#hero p{margin:2px 0 10px;font-size:14px}
+#hero div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#hero span{font-size:11px;border:1px solid rgba(241,213,142,.5);border-radius:30px;padding:2px 10px}
+@keyframes float{to{transform:rotate(40deg) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes glow{0%,100%{border-color:#e8dfca}50%{border-color:#c9a24f}}
+.p{border-radius:22px;animation:rise .5s ease-out,glow 4s ease-in-out infinite}
+.p h3{color:var(--ink)}
+.p>b{color:var(--accent)}
+.p>small{background:linear-gradient(135deg,#a8324a,#c4556a)}
+.go,.btn{background:linear-gradient(135deg,#14533c,#23795a);color:#fff8e6;border-color:transparent}
+#q{background:var(--card);border-color:var(--line)}
+nav{border-radius:22px 22px 0 0;border-top:1px solid var(--line)}
+nav [aria-pressed=true]{background:#14533c;color:#f1d58e}
+footer{margin-top:16px;border-top:1px solid var(--line);font-size:13px}
+a{color:var(--accent)}
+.go.btn,a.btn{color:#fff8e6}
 </style>
 </head>
 <body>
 <header>
 <div class="top"><h1>متجر أحمد علي</h1><button type="button" id="share">مشاركة ⤴</button></div>
 <nav>
-<button data-v="shop">المنتجات</button>
-<button data-v="fav">المفضلة <span id="nf"></span></button>
-<button data-v="cart">السلة <span id="nc"></span></button>
+<button data-v="shop">🏠 المنتجات</button>
+<button data-v="fav">🤍 المفضلة <span id="nf"></span></button>
+<button data-v="cart">🛍️ السلة <span id="nc"></span></button>
 </nav>
 </header>
+<section id="hero"><i></i><i></i><small>أهلاً بيك في</small><h2>متجر أحمد علي</h2><p>منتجات مختارة بعناية، لحد باب بيتك</p><div><span>🚚 توصيل</span><span>📱 فودافون كاش</span><span>🏬 استلام من الفرع</span></div></section>
 <main id="app"></main>
 <dialog id="sd"><b>امسح الباركود لفتح المتجر</b><svg role="img" aria-label="باركود المتجر" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h2m1 0h4m1 0h3m1 0h1m1 0h7M2 3.5h1m5 0h1m1 0h1m2 0h2m1 0h1m1 0h1m5 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m2 0h3m3 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m8 0h4m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m3 0h1m1 0h4m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h3m2 0h1m2 0h1m1 0h2m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m2 0h1m1 0h3m1 0h4M2 10.5h1m1 0h2m1 0h3m2 0h2m1 0h2m3 0h3m1 0h1m2 0h1m1 0h2M4 11.5h3m5 0h1m1 0h1m2 0h1m2 0h3m2 0h1m4 0h1M3 12.5h1m2 0h1m1 0h2m2 0h3m1 0h3m4 0h1m2 0h1m1 0h2M2 13.5h3m4 0h3m2 0h8m2 0h3m3 0h1M2 14.5h2m1 0h1m1 0h3m2 0h1m5 0h5m2 0h4M2 15.5h1m1 0h1m7 0h4m1 0h2m2 0h2m1 0h3m1 0h3M3 16.5h1m1 0h4m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m2 0h3M3 17.5h2m1 0h2m1 0h1m1 0h1m1 0h3m5 0h1m1 0h2m1 0h1m2 0h1M2 18.5h7m1 0h1m3 0h1m4 0h1m5 0h3m1 0h1M3 19.5h5m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m4 0h3M2 20.5h1m1 0h1m3 0h2m2 0h2m4 0h1m1 0h1m1 0h2m2 0h1m1 0h1M5 21.5h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h4m2 0h1m2 0h1M3 22.5h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h2m1 0h7M10 23.5h1m1 0h1m2 0h3m4 0h1m3 0h5M2 24.5h7m1 0h2m3 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h1M2 25.5h1m5 0h1m1 0h2m2 0h1m2 0h2m1 0h3m3 0h2m1 0h2M2 26.5h1m1 0h3m1 0h1m2 0h1m4 0h1m1 0h1m3 0h5m1 0h3M2 27.5h1m1 0h3m1 0h1m1 0h2m2 0h5m2 0h1m2 0h1m2 0h1M2 28.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m5 0h1m1 0h1M2 29.5h1m5 0h1m2 0h1m2 0h4m4 0h6m1 0h1M2 30.5h7m1 0h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1m3 0h1"/></svg><div class="row"><button type="button" class="go" id="send">إرسال الرابط</button><button type="button" id="close">إغلاق</button></div></dialog>
 <footer>مدة التوصيل لا تقل عن ساعة<br>لا يوجد استرجاع ولا استبدال<br>للتواصل: <a href="tel:01040725261">01040725261</a></footer>
@@ -158,6 +189,7 @@ function card(p){return `<article class="p">${gallery(p)}<h3>${esc(p.name)}</h3>
 <button class="heart" aria-label="المفضلة" aria-pressed="${fav.includes(p.id)}" data-fav="${p.id}">♥</button></div></article>`}
 
 function render(){
+ document.getElementById('hero').hidden=view!=='shop';
  Object.keys(cart).forEach(id=>{if(loaded&&!find(id))delete cart[id]});
  document.getElementById('nc').textContent=Object.values(cart).reduce((a,b)=>a+b,0)||'';
  document.getElementById('nf').textContent=fav.filter(find).length||'';
