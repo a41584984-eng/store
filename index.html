@@ -87,6 +87,9 @@ nav [aria-pressed=true]{background:var(--accent);color:var(--on)}
 .step button{width:30px;height:30px;padding:0;border-radius:50%;line-height:1;background:var(--bg)}
 .end{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--accent);font-size:14px;white-space:nowrap}
 .trash{padding:2px 8px}
+.wide{display:block;width:100%;margin-top:8px}
+.sum{display:flex;justify-content:space-between;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px;font-size:17px}
+.sum b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -166,18 +169,19 @@ function render(){
 }
 
 const draft={};
+let cartStep=1;
 document.addEventListener('input',e=>{const f=e.target;if(f.form&&f.form.id==='order'&&f.name!=='m')draft[f.name]=f.value});
 function cartView(){
  const ids=Object.keys(cart).filter(find);
  if(!ids.length){app.innerHTML='<p class="msg">السلة فارغة. أضف منتجًا من صفحة المنتجات.</p>';return}
  const count=ids.reduce((n,id)=>n+cart[id],0);
- app.innerHTML=`<h2 class="ct">🛒 سلتك (${count})</h2>`+ids.map(id=>{const p=find(id);return `<article class="ci"><img src="${esc(pics(p)[0])}" alt=""><div class="info"><b>${esc(p.name)}</b><span class="unit">${p.price} جنيه${p.old?` <s>${p.old}</s>`:''}</span>
+ app.innerHTML=`<div id="s1" ${cartStep===1?'':'hidden'}><h2 class="ct">🛒 سلتك (${count})</h2>`+ids.map(id=>{const p=find(id);return `<article class="ci"><img src="${esc(pics(p)[0])}" alt=""><div class="info"><b>${esc(p.name)}</b><span class="unit">${p.price} جنيه${p.old?` <s>${p.old}</s>`:''}</span>
  <div class="step"><button type="button" data-add="${p.id}" aria-label="زيادة">+</button><span>${cart[id]}</span><button type="button" data-less="${p.id}" aria-label="تقليل">−</button></div></div>
  <div class="end"><button type="button" class="trash" data-rm="${p.id}" aria-label="حذف من السلة">🗑️</button><b>${p.price*cart[id]} جنيه</b></div></article>`}).join('')+
- `<h2>الإجمالي: <span id="tot">${total()}</span> جنيه</h2>
- <p>حوّل المبلغ بفودافون كاش على الرقم <b>${WALLET}</b> <button id="copy">نسخ الرقم</button></p>
- <p><a class="btn" id="dial" href="${dial()}">حوّل <span id="amt">${total()}</span> جنيه الآن</a></p>
- <p class="msg">الزرار بيفتح كود التحويل من خط فودافون عليه محفظة. اضغط اتصال واكتب رقمك السري. لو مفتحش، اطلب *9# أو انسخ الرقم.</p>
+ `<div class="sum"><span>إجمالي المنتجات</span><b>${total()-(mode==='ship'?FEE:0)} جنيه</b></div>
+ <button type="button" class="go wide" data-cs="2">متابعة الطلب ←</button>
+ <button type="button" class="wide" data-v="shop">متابعة التسوق</button></div>
+ <div id="s2" ${cartStep===2?'':'hidden'}><button type="button" data-cs="1">→ رجوع للسلة</button>
  <form id="order">
  <label><input type="radio" name="m" value="ship" ${mode==='ship'?'checked':''}>توصيل (${FEE} جنيه)</label>
  <label><input type="radio" name="m" value="pick" ${mode==='pick'?'checked':''}>هستلم من الفرع بنفسي (بدون رسوم)</label><label>اسمك<input name="n" required></label>
@@ -185,9 +189,13 @@ function cartView(){
  <div id="ship" ${mode==='ship'?'':'hidden'}><label>المنطقة<select name="r">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select></label>
  <label>العنوان بالتفصيل<textarea name="a" ${mode==='ship'?'required':''}></textarea></label></div>
  <p class="msg" id="pk" ${mode==='pick'?'':'hidden'}>هنتواصل معاك ونبعتلك لوكيشن الفرع.</p>
+<h2>الإجمالي: <span id="tot">${total()}</span> جنيه</h2>
+ <p>حوّل المبلغ بفودافون كاش على الرقم <b>${WALLET}</b> <button type="button" id="copy">نسخ الرقم</button></p>
+ <p><a class="btn" id="dial" href="${dial()}">حوّل <span id="amt">${total()}</span> جنيه الآن</a></p>
+ <p class="msg">الزرار بيفتح كود التحويل من خط فودافون عليه محفظة. اضغط اتصال واكتب رقمك السري. لو مفتحش، اطلب *9# أو انسخ الرقم.</p>
  <label>رقم للتواصل وتأكيد الدفع (اللي حوّلت منه)<input name="f" inputmode="tel" required></label>
  <p><button class="go">إرسال الطلب على واتساب</button></p>
- <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form>`;
+ <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form></div>`;
  for(const k in draft){const f=app.querySelector('#order [name="'+k+'"]');if(f)f.value=draft[k]}
 }
 
@@ -231,6 +239,9 @@ document.addEventListener('click',e=>{
  if(b.id==='share'){sd.showModal?sd.showModal():sd.setAttribute('open','');return}
  if(b.id==='close'){sd.close?sd.close():sd.removeAttribute('open');return}
  if(b.id==='send'){if(navigator.share)navigator.share({title:'متجر أحمد علي',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>b.textContent='تم نسخ الرابط');else location.href='https://wa.me/?text='+encodeURIComponent(url);return}
+ if(d.cs){cartStep=Number(d.cs);render();scrollTo(0,0);return}
+ if(b.closest('nav'))cartStep=1;
+ if(d.buy)cartStep=2;
  if(d.sug){q=find(d.sug).name;document.getElementById('q').value=q;document.getElementById('sug').innerHTML='';grid();return}
  if(d.step){slide(b.closest('.slides'),Number(d.step));return}
  if(d.v)view=d.v;
