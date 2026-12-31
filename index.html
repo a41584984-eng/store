@@ -52,6 +52,32 @@ dialog{border:2px solid var(--line);border-radius:14px;background:var(--card);co
 dialog svg{width:100%;border-radius:8px;margin-top:8px}
 dialog .row{justify-content:center}
 #sug button{display:block;width:100%;text-align:start;margin-bottom:4px;font-weight:400;padding:4px 12px}
+/* modern */
+:root{--bg:#f6f7fb;--line:#e6e9f2;--shadow:0 6px 20px rgba(20,33,61,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1120;--line:#2a3452;--shadow:0 6px 20px rgba(0,0,0,.35)}}
+button,input,textarea,select,.btn{animation:none;border-width:1px;border-radius:12px}
+header{box-shadow:var(--shadow);border-bottom:0;padding:10px 14px}
+h1{font-size:21px}
+#share{border-radius:20px;padding:4px 14px}
+main{padding:12px}
+#q{border-radius:24px;padding:10px 18px;box-shadow:var(--shadow)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.p{display:flex;flex-direction:column;border-width:1.5px;border-radius:18px;padding:0 0 10px;overflow:hidden;box-shadow:var(--shadow)}
+.p .slides{border:0;animation:none;border-radius:0;background:#fff}
+.p .slides img{object-fit:contain;aspect-ratio:1;border-radius:0}
+.p h3{font-size:14px;line-height:1.5;margin:8px 10px 2px;min-height:42px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p>b{margin:0 10px;font-size:18px;font-weight:900;color:var(--accent)}
+.p>s{margin:0 10px;font-size:12px}
+.p>small{align-self:flex-start;margin:2px 10px 0;background:#d6204e;color:#fff;border-radius:20px;padding:0 8px;font-size:11px;font-weight:700}
+.p .row{margin:auto 8px 0;padding-top:8px;display:grid;grid-template-columns:1fr auto;gap:6px}
+.p .row button{font-size:12px;padding:6px 8px}
+.p .row .go{grid-column:1/-1;font-size:14px}
+.p .row [data-del]{grid-column:1/-1}
+.arrow{width:30px;height:30px;font-size:20px;opacity:.85}
+.count{font-size:11px}
+nav{box-shadow:0 -6px 20px rgba(20,33,61,.08);border-top:0}
+nav button{border:0;border-radius:20px}
+nav [aria-pressed=true]{background:var(--accent);color:var(--on)}
 </style>
 </head>
 <body>
@@ -100,7 +126,7 @@ const pos={};
 const pics=p=>p.imgs&&p.imgs.length?p.imgs:[p.img];
 function gallery(p){
  const l=pics(p),i=(pos[p.id]||0)%l.length;
- return `<div class="slides" data-g="${p.id}"><img src="${esc(l[i])}" alt="${esc(p.name)}">${l.length>1?`<button type="button" class="arrow prev" data-step="-1" aria-label="الصورة السابقة">›</button><button type="button" class="arrow next" data-step="1" aria-label="الصورة التالية">‹</button><span class="count">${i+1} / ${l.length}</span>`:''}</div>`;
+ return `<div class="slides" data-g="${p.id}"><img src="${esc(l[i])}" alt="${esc(p.name)}">${l.length>1?`<button type="button" class="arrow prev" data-step="-1" aria-label="الصورة السابقة">❯</button><button type="button" class="arrow next" data-step="1" aria-label="الصورة التالية">❮</button><span class="count">${i+1} / ${l.length}</span>`:''}</div>`;
 }
 function slide(box,step){
  const p=find(box.dataset.g),l=pics(p);if(l.length<2)return;
@@ -115,7 +141,7 @@ document.addEventListener('touchend',e=>{
  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))slide(b,dx>0?1:-1);
 },{passive:true});
 
-function card(p){return `<article class="p">${gallery(p)}<h3>${esc(p.name)}</h3><b>${p.price} جنيه</b>${p.old?`<s>${p.old} جنيه</s>`:''}
+function card(p){return `<article class="p">${gallery(p)}<h3>${esc(p.name)}</h3><b>${p.price} جنيه</b>${p.old?`<s>${p.old} جنيه</s><small>خصم ${Math.round((1-p.price/p.old)*100)}%</small>`:''}
 <div class="row"><button class="go" data-buy="${p.id}">شراء الآن</button><button data-add="${p.id}">أضف للسلة</button>
 <button class="heart" aria-label="المفضلة" aria-pressed="${fav.includes(p.id)}" data-fav="${p.id}">♥</button></div></article>`}
 
