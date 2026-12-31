@@ -78,6 +78,15 @@ main{padding:12px}
 nav{box-shadow:0 -6px 20px rgba(20,33,61,.08);border-top:0}
 nav button{border:0;border-radius:20px}
 nav [aria-pressed=true]{background:var(--accent);color:var(--on)}
+.ct{margin:0 0 10px;font-size:20px}
+.ci{display:flex;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px;margin-bottom:10px}
+.ci img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.unit{color:var(--mute);font-size:13px}
+.step{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;border:1px solid var(--line);border-radius:30px;padding:2px}
+.step button{width:30px;height:30px;padding:0;border-radius:50%;line-height:1;background:var(--bg)}
+.end{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--accent);font-size:14px;white-space:nowrap}
+.trash{padding:2px 8px}
 </style>
 </head>
 <body>
@@ -156,10 +165,15 @@ function render(){
  } else if(view==='cart') cartView(); else adminView();
 }
 
+const draft={};
+document.addEventListener('input',e=>{const f=e.target;if(f.form&&f.form.id==='order'&&f.name!=='m')draft[f.name]=f.value});
 function cartView(){
  const ids=Object.keys(cart).filter(find);
  if(!ids.length){app.innerHTML='<p class="msg">السلة فارغة. أضف منتجًا من صفحة المنتجات.</p>';return}
- app.innerHTML=ids.map(id=>`<div class="line"><span>${esc(find(id).name)}<br><small>${find(id).price} جنيه</small></span><span><button data-add="${id}" aria-label="زيادة">+</button> ${cart[id]} <button data-less="${id}" aria-label="تقليل">−</button></span></div>`).join('')+
+ const count=ids.reduce((n,id)=>n+cart[id],0);
+ app.innerHTML=`<h2 class="ct">🛒 سلتك (${count})</h2>`+ids.map(id=>{const p=find(id);return `<article class="ci"><img src="${esc(pics(p)[0])}" alt=""><div class="info"><b>${esc(p.name)}</b><span class="unit">${p.price} جنيه${p.old?` <s>${p.old}</s>`:''}</span>
+ <div class="step"><button type="button" data-add="${p.id}" aria-label="زيادة">+</button><span>${cart[id]}</span><button type="button" data-less="${p.id}" aria-label="تقليل">−</button></div></div>
+ <div class="end"><button type="button" class="trash" data-rm="${p.id}" aria-label="حذف من السلة">🗑️</button><b>${p.price*cart[id]} جنيه</b></div></article>`}).join('')+
  `<h2>الإجمالي: <span id="tot">${total()}</span> جنيه</h2>
  <p>حوّل المبلغ بفودافون كاش على الرقم <b>${WALLET}</b> <button id="copy">نسخ الرقم</button></p>
  <p><a class="btn" id="dial" href="${dial()}">حوّل <span id="amt">${total()}</span> جنيه الآن</a></p>
@@ -174,6 +188,7 @@ function cartView(){
  <label>رقم للتواصل وتأكيد الدفع (اللي حوّلت منه)<input name="f" inputmode="tel" required></label>
  <p><button class="go">إرسال الطلب على واتساب</button></p>
  <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form>`;
+ for(const k in draft){const f=app.querySelector('#order [name="'+k+'"]');if(f)f.value=draft[k]}
 }
 
 const API='https://api.github.com/repos/a41584984-eng/store/contents/products.json';
@@ -221,6 +236,7 @@ document.addEventListener('click',e=>{
  if(d.v)view=d.v;
  else if(d.add)cart[d.add]=(cart[d.add]||0)+1;
  else if(d.buy){cart[d.buy]=cart[d.buy]||1;view='cart';scrollTo(0,0)}
+ else if(d.rm)delete cart[d.rm];
  else if(d.less){if(--cart[d.less]<1)delete cart[d.less]}
  else if(d.fav)fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];
  else if(d.off){const t=prompt('نسبة الخصم % (اكتب 0 لإلغاء الخصم)');if(t===null)return;const n=Number(digits(t));if(!(n>=0&&n<=90))return alert('اكتب نسبة من 0 إلى 90');publish(l=>l.map(p=>p.id===d.off?{...p,...off(p.old||p.price,n)}:p));return}
