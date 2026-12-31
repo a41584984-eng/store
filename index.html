@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أحمد علي برو</title>
+<title>متجر أحمد علي</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
 :root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#14213d;--mute:#5d6880;--line:#d9dfea;--accent:#1f4fd8;--on:#fff;--heart:#d6204e}
@@ -82,7 +82,7 @@ nav [aria-pressed=true]{background:var(--accent);color:var(--on)}
 </head>
 <body>
 <header>
-<div class="top"><h1>أحمد علي برو</h1><button type="button" id="share">مشاركة ⤴</button></div>
+<div class="top"><h1>متجر أحمد علي</h1><button type="button" id="share">مشاركة ⤴</button></div>
 <nav>
 <button data-v="shop">المنتجات</button>
 <button data-v="fav">المفضلة <span id="nf"></span></button>
@@ -116,7 +116,7 @@ function grid(){
  const all=view==='fav'?products.filter(p=>fav.includes(p.id)):products;
  const k=view==='shop'?norm(q):'', list=all.filter(p=>norm(p.name).includes(k));
  if(list.length)el.innerHTML=`<div class="grid">${list.map(card).join('')}</div>`;
- else if(k)el.innerHTML=`<p>«${esc(q)}» هيتوفر قريبًا إن شاء الله.</p><p><a class="btn" href="https://wa.me/2${PHONE}?text=${encodeURIComponent('بحثت في متجر أحمد علي برو عن: '+q+' ولم أجده. بلغني لما يتوفر.')}">بلّغني لما يتوفر (واتساب)</a></p><p class="msg">لو عندك صورة للمنتج ابعتها في نفس المحادثة.</p>`;
+ else if(k)el.innerHTML=`<p>«${esc(q)}» هيتوفر قريبًا إن شاء الله.</p><p><a class="btn" href="https://wa.me/2${PHONE}?text=${encodeURIComponent('بحثت في متجر أحمد علي عن: '+q+' ولم أجده. بلغني لما يتوفر.')}">بلّغني لما يتوفر (واتساب)</a></p><p class="msg">لو عندك صورة للمنتج ابعتها في نفس المحادثة.</p>`;
  else el.innerHTML=`<p class="msg">${view==='fav'?'اضغط على القلب في أي منتج ليظهر هنا.':'المنتجات هتظهر هنا قريبًا.'}</p>`;
 }
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;grid();const k=norm(q);
@@ -215,7 +215,7 @@ document.addEventListener('click',e=>{
  const sd=document.getElementById('sd'),url='https://a41584984-eng.github.io/store/';
  if(b.id==='share'){sd.showModal?sd.showModal():sd.setAttribute('open','');return}
  if(b.id==='close'){sd.close?sd.close():sd.removeAttribute('open');return}
- if(b.id==='send'){if(navigator.share)navigator.share({title:'أحمد علي برو',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>b.textContent='تم نسخ الرابط');else location.href='https://wa.me/?text='+encodeURIComponent(url);return}
+ if(b.id==='send'){if(navigator.share)navigator.share({title:'متجر أحمد علي',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>b.textContent='تم نسخ الرابط');else location.href='https://wa.me/?text='+encodeURIComponent(url);return}
  if(d.sug){q=find(d.sug).name;document.getElementById('q').value=q;document.getElementById('sug').innerHTML='';grid();return}
  if(d.step){slide(b.closest('.slides'),Number(d.step));return}
  if(d.v)view=d.v;
@@ -256,7 +256,7 @@ document.addEventListener('submit',async e=>{
  const t=digits(v.get('t')).trim(),from=digits(v.get('f')).trim(),ok=/^01[0125]\d{8}$/;
  if(!ok.test(t)||!ok.test(from)){document.getElementById('st').textContent='اكتب رقم موبايل صحيح من 11 رقم.';return}
  const ids=Object.keys(cart).filter(find);
- const msg=['طلب جديد من أحمد علي برو',...ids.map(id=>`${find(id).name} × ${cart[id]} = ${find(id).price*cart[id]} جنيه`),
+ const msg=['طلب جديد من متجر أحمد علي',...ids.map(id=>`${find(id).name} × ${cart[id]} = ${find(id).price*cart[id]} جنيه`),
  mode==='ship'?'رسوم التوصيل: '+FEE+' جنيه':'استلام من الفرع (ابعت اللوكيشن)','الإجمالي: '+total()+' جنيه','الاسم: '+v.get('n'),'الموبايل: '+t,...(mode==='ship'?['المنطقة: '+v.get('r'),'العنوان: '+v.get('a')]:[]),'رقم تأكيد الدفع: '+from].join('\n');
  location.href='https://wa.me/2'+PHONE+'?text='+encodeURIComponent(msg);
 });
