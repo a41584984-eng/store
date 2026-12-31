@@ -201,8 +201,10 @@ function render(){
 }
 
 const draft={};
+let shot=null;
+document.addEventListener('change',e=>{if(e.target.name!=='shot')return;shot=e.target.files[0]||null;document.getElementById('got').hidden=!shot});
 let cartStep=1;
-document.addEventListener('input',e=>{const f=e.target;if(f.form&&f.form.id==='order'&&f.name!=='m')draft[f.name]=f.value});
+document.addEventListener('input',e=>{const f=e.target;if(f.form&&f.form.id==='order'&&f.name!=='m'&&f.type!=='file')draft[f.name]=f.value});
 function cartView(){
  const ids=Object.keys(cart).filter(find);
  if(!ids.length){app.innerHTML='<p class="msg">السلة فارغة. أضف منتجًا من صفحة المنتجات.</p>';return}
@@ -226,7 +228,10 @@ function cartView(){
  <p><a class="btn" id="dial" href="${dial()}">حوّل <span id="amt">${total()}</span> جنيه الآن</a></p>
  <p class="msg">الزرار بيفتح كود التحويل من خط فودافون عليه محفظة. اضغط اتصال واكتب رقمك السري. لو مفتحش، اطلب *9# أو انسخ الرقم.</p>
  <label>رقم للتواصل وتأكيد الدفع (اللي حوّلت منه)<input name="f" inputmode="tel" required></label>
- <p><button class="go">إرسال الطلب على واتساب</button></p>
+ <label>صورة شاشة التحويل (لازم)<input name="shot" type="file" accept="image/*"></label>
+ <p class="msg" id="got" ${shot?'':'hidden'}>تم اختيار صورة التحويل ✓</p>
+ <p><button class="go wide">إرسال الطلب على واتساب</button></p>
+ <p id="direct" hidden></p>
  <p class="msg" id="st">بعد الإرسال أرفق صورة التحويل في المحادثة. الطلب يتأكد بعد مراجعة التحويل. لا يوجد دفع عند الاستلام.</p></form></div>`;
  for(const k in draft){const f=app.querySelector('#order [name="'+k+'"]');if(f)f.value=draft[k]}
 }
@@ -312,12 +317,19 @@ document.addEventListener('submit',async e=>{
   await publish(l=>[...l,item]);
   return;
  }
+ if(!shot){const t='لسه محوّلتش! حوّل المبلغ بفودافون كاش الأول، وبعدين اختار صورة شاشة التحويل.';document.getElementById('st').textContent=t;alert(t);return}
  const t=digits(v.get('t')).trim(),from=digits(v.get('f')).trim(),ok=/^01[0125]\d{8}$/;
  if(!ok.test(t)||!ok.test(from)){document.getElementById('st').textContent='اكتب رقم موبايل صحيح من 11 رقم.';return}
  const ids=Object.keys(cart).filter(find);
  const msg=['طلب جديد من متجر أحمد علي',...ids.map(id=>`${find(id).name} × ${cart[id]} = ${find(id).price*cart[id]} جنيه`),
  mode==='ship'?'رسوم التوصيل: '+FEE+' جنيه':'استلام من الفرع (ابعت اللوكيشن)','الإجمالي: '+total()+' جنيه','الاسم: '+v.get('n'),'الموبايل: '+t,...(mode==='ship'?['المنطقة: '+v.get('r'),'العنوان: '+v.get('a')]:[]),'رقم تأكيد الدفع: '+from].join('\n');
- location.href='https://wa.me/2'+PHONE+'?text='+encodeURIComponent(msg);
+ const wa='https://wa.me/2'+PHONE+'?text='+encodeURIComponent(msg+'\nهرفق صورة التحويل هنا.');
+ const data={files:[shot],text:msg};
+ if(navigator.canShare&&navigator.canShare(data)){
+  const d=document.getElementById('direct');d.hidden=false;
+  d.innerHTML=`اختار واتساب ثم محادثة <b>${PHONE}</b>. مش لاقيها؟ <a href="${esc(wa)}">ابعت الطلب على الرقم مباشرة</a> وأرفق الصورة.`;
+  navigator.share(data).catch(()=>{});
+ } else location.href=wa;
 });
 
 addEventListener('hashchange',()=>{view=location.hash==='#admin'?'admin':'shop';render()});
